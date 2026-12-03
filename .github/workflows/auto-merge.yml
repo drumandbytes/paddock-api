@@ -19,9 +19,10 @@ jobs:
        github.event.workflow_run.actor.login == 'dnb-robot[bot]')
     uses: drumandbytes/reusable-actions/.github/workflows/auto-merge.yml@v1
     with:
-      # dnb-robot's release-please and track-map PRs never touch the manifest, so always patch.
+      # release-please's own PR; patch bumps auto-merge, minor/major don't.
       patch-only-authors: '["dnb-robot[bot]"]'
-      # A GITHUB_TOKEN merge triggers no workflows: no release, no publish.yml run.
+      # A GITHUB_TOKEN merge triggers no workflows, so the release would never
+      # be cut (reusable-actions#16).
       use-app-token-for-merge: true
     secrets:
       DNB_ROBOT_CLIENT_ID: ${{ secrets.DNB_ROBOT_CLIENT_ID }}
