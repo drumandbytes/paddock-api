@@ -1,6 +1,6 @@
 name: Security
 
-# Image scan. Separate from CI so a finding can't block auto-merge of an unrelated Dependabot fix.
+# Separate from CI so a finding can't block auto-merge of an unrelated Dependabot fix.
 on:
   pull_request:
     branches: [main]
