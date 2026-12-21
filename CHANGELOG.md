@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.6.4](https://github.com/drumandbytes/paddock-api/compare/v2.6.3...v2.6.4) (2026-12-21)
+
+
+### Bug Fixes
+
+* **deps:** bump golang.org/x/net to 0.64.0 (CVE-2026-97044) ([898849d](https://github.com/drumandbytes/paddock-api/commit/898849d55f6371b38b1f837a93f4ccb668841a0a))
+
 ## [2.6.3](https://github.com/drumandbytes/paddock-api/compare/v2.6.2...v2.6.3) (2026-11-10)
 
 
