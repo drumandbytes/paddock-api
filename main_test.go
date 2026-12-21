@@ -21,6 +21,7 @@ type upstreamMock struct {
 	mu     sync.Mutex
 	hits   map[string]int
 	locked bool
+	extra  map[string]string
 }
 
 func newUpstreamMock(t *testing.T) *upstreamMock {
@@ -35,6 +36,10 @@ func newUpstreamMock(t *testing.T) *upstreamMock {
 		if locked && strings.HasPrefix(r.URL.Path, "/openf1/") {
 			w.WriteHeader(http.StatusUnauthorized)
 			io.WriteString(w, `{"detail":"Live F1 session in progress."}`)
+			return
+		}
+		if body, ok := mock.extra[r.URL.Path]; ok {
+			io.WriteString(w, body)
 			return
 		}
 		switch r.URL.Path {
@@ -282,6 +287,32 @@ func TestNextRaceHandsOverWhenRaceEnds(t *testing.T) {
 	after := decode(t, request(t, newServer(b), "/f1/next_race/"))
 	if after["message"] != "No upcoming race found" {
 		t.Fatalf("finished race should hand over: %#v", after)
+	}
+}
+
+func TestNextRaceRollsOverToNextSeason(t *testing.T) {
+	mock := newUpstreamMock(t)
+	next := strings.NewReplacer("2026-", "2027-", `"season":"2026"`, `"season":"2027"`).Replace(scheduleJSON)
+	mock.extra = map[string]string{"/ergast/2027.json": next}
+	a := testApp(t, mock)
+	a.now = func() time.Time { return time.Date(2026, 12, 21, 12, 0, 0, 0, time.UTC) }
+	got := decode(t, request(t, newServer(a), "/f1/next_race/"))
+	if got["season"] != float64(2027) || got["race"] == nil {
+		t.Fatalf("expected next season's first race: %#v", got)
+	}
+}
+
+func TestEarlyJanuaryFallsBackToPreviousSeason(t *testing.T) {
+	mock := newUpstreamMock(t)
+	mock.extra = map[string]string{
+		"/ergast/2027/driverStandings.json": `{"MRData":{"StandingsTable":{"StandingsLists":[]}}}`,
+		"/ergast/2027.json":                 `{"MRData":{"RaceTable":{"Races":[]}}}`,
+	}
+	a := testApp(t, mock)
+	a.now = func() time.Time { return time.Date(2027, 1, 5, 12, 0, 0, 0, time.UTC) }
+	got := decode(t, request(t, newServer(a), "/f1/drivers_standings/"))
+	if got["season"] != float64(2026) || len(got["drivers"].([]any)) != 1 {
+		t.Fatalf("expected 2026 standings: %#v", got)
 	}
 }
 

@@ -47,7 +47,13 @@ func (a *app) drivers(c echo.Context) error {
 			} `json:"StandingsTable"`
 		} `json:"MRData"`
 	}
-	if err := a.fetchJSON(fmt.Sprintf("%s/%d/driverStandings.json", a.config.ergastBase, year), &upstream); err != nil {
+	err := a.fetchJSON(fmt.Sprintf("%s/%d/driverStandings.json", a.config.ergastBase, year), &upstream)
+	if err == nil && len(upstream.MRData.StandingsTable.Lists) == 0 {
+		// New season, no race yet: keep showing last season's final table.
+		year--
+		err = a.fetchJSON(fmt.Sprintf("%s/%d/driverStandings.json", a.config.ergastBase, year), &upstream)
+	}
+	if err != nil {
 		return c.JSON(http.StatusOK, map[string]string{"error": "Exception while fetching: " + err.Error()})
 	}
 	results := make([]map[string]any, 0)
@@ -88,7 +94,13 @@ func (a *app) constructors(c echo.Context) error {
 			} `json:"StandingsTable"`
 		} `json:"MRData"`
 	}
-	if err := a.fetchJSON(fmt.Sprintf("%s/%d/constructorStandings.json", a.config.ergastBase, year), &upstream); err != nil {
+	err := a.fetchJSON(fmt.Sprintf("%s/%d/constructorStandings.json", a.config.ergastBase, year), &upstream)
+	if err == nil && len(upstream.MRData.StandingsTable.Lists) == 0 {
+		// New season, no race yet: keep showing last season's final table.
+		year--
+		err = a.fetchJSON(fmt.Sprintf("%s/%d/constructorStandings.json", a.config.ergastBase, year), &upstream)
+	}
+	if err != nil {
 		return c.JSON(http.StatusOK, map[string]string{"error": "Exception while fetching: " + err.Error()})
 	}
 	results := make([]map[string]any, 0)

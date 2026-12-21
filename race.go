@@ -128,20 +128,28 @@ func (a *app) getNextRace() (*nextRaceResponse, error) {
 	if cached, ok := a.cache.get("f1:next_race", a.now()); ok {
 		return cached.(*nextRaceResponse), nil
 	}
-	year := a.now().In(a.config.timezone).Year()
-	races, err := a.fetchSchedule(year)
-	if err != nil {
-		return nil, err
-	}
 	now := a.now()
+	thisYear := now.In(a.config.timezone).Year()
 	var selected *race
-	for i := range races {
-		dt := rawSessionDateTime(races[i].Schedule["race"])
-		if !dt.IsZero() && !dt.Add(raceWindow).Before(now) {
-			selected = &races[i]
+	year := thisYear
+	// After the season finale, roll over to next year's calendar if it is published.
+	for year = thisYear; year <= thisYear+1 && selected == nil; year++ {
+		races, err := a.fetchSchedule(year)
+		if err != nil {
+			if year == thisYear {
+				return nil, err
+			}
 			break
 		}
+		for i := range races {
+			dt := rawSessionDateTime(races[i].Schedule["race"])
+			if !dt.IsZero() && !dt.Add(raceWindow).Before(now) {
+				selected = &races[i]
+				break
+			}
+		}
 	}
+	year--
 	if selected == nil {
 		return nil, nil
 	}

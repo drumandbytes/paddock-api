@@ -3,6 +3,13 @@
   cache: 1h
   url: http://${F1_API_URL}:4463/f1/next_race/
   template: |
+    {{ if not (.JSON.Exists "race") }}
+      <div class="flex flex-column gap-10" style="text-align: center; padding-block: 1rem;">
+        <p class="size-h3">🏁 💤</p>
+        <p class="color-highlight">That's a wrap on the season!</p>
+        <p class="size-h6 color-subdue">The cars are in the garage. See you next year. 👋</p>
+      </div>
+    {{ else }}
     <div class="flex flex-column gap-10">
       {{ $session := index (.JSON.Array "race") 0 }}
       <p class="size-h5" style="font-size: 15px;">
@@ -202,9 +209,4 @@
         <p class="size-h6" style="font-size: 13px;">
           Location: {{ $session.String "circuit.city" }}, {{ $session.String "circuit.country" }}
         </p>
-
-
-
-
-
-
+    {{ end }}

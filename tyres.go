@@ -47,6 +47,13 @@ func (a *app) tyreUsage(c echo.Context) error {
 	}
 	selected := currentWeekend(races, now)
 	if selected == nil {
+		// New season, no weekend started yet: show the previous season's last one.
+		year--
+		if prev, perr := a.fetchSchedule(year); perr == nil {
+			selected = currentWeekend(prev, now)
+		}
+	}
+	if selected == nil {
 		return c.JSON(http.StatusOK, map[string]string{"message": "No current race weekend found"})
 	}
 	var openSessions []openF1Session
