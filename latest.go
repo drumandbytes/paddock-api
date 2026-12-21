@@ -82,6 +82,13 @@ func (a *app) latestSession(c echo.Context) error {
 	}
 	sessions := finishedSessions(races, now)
 	if len(sessions) == 0 {
+		// New season, nothing run yet: show the previous season's last session.
+		year--
+		if prev, perr := a.fetchSchedule(year); perr == nil {
+			sessions = finishedSessions(prev, now)
+		}
+	}
+	if len(sessions) == 0 {
 		return c.JSON(http.StatusOK, map[string]string{"message": "No completed session yet"})
 	}
 	latest := sessions[0]
