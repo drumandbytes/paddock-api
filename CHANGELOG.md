@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.6.5](https://github.com/drumandbytes/paddock-api/compare/v2.6.4...v2.6.5) (2026-12-21)
+
+
+### Bug Fixes
+
+* roll over to next season when the current one has no races left ([b2b7344](https://github.com/drumandbytes/paddock-api/commit/b2b73442c60478cca7988fc9ef7f28faa7e9cd99))
+
 ## [2.6.4](https://github.com/drumandbytes/paddock-api/compare/v2.6.3...v2.6.4) (2026-12-21)
 
 
